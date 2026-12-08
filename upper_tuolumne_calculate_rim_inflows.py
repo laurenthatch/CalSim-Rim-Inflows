@@ -148,8 +148,14 @@ if __name__ == "__main__":
         True,'SFPUCLL',1922,i_final_year=i_final_year)
 
     # -- Chowchilla R. Below Buchanan Dam near Raymond - Extended using USGS Unimp Fresno R. Near Knowles, see I_ESTMN TODO replace w/ '11257500
-    extend_data(df_unimpaired_data['11257500_ESTMN'],df_unimpaired_data['11259000'],df_extended_data,df_synthetic_data,
+    # Y availability starts in 1931 (MODELA W4). The macro replaces the observed WY1922-1923 Chowchilla flows with
+    # synthetic values (MODELA X4 note), so they stay out of the regression and the final series
+    df_y_estmn = df_unimpaired_data['11259000'].copy()
+    df_y_estmn.loc[:'1930-09-30'] = np.nan
+    extend_data(df_unimpaired_data['11257500_ESTMN'].clip(lower=0),df_y_estmn,df_extended_data,df_synthetic_data,
         1931,1990,True,'11259000',1922,1980)
+    # X ends in 1980, so extend_data drops the observed WY1981-1990 Y values. Put them back (MODELA Q:AB)
+    df_extended_data['11259000'] = df_y_estmn.loc[:'1990-09-30'].combine_first(df_extended_data['11259000'].dropna())
 
     # -----------------------------
     # --- CALCULATE RIM INFLOWS ---
